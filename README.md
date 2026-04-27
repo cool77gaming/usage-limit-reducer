@@ -34,15 +34,32 @@ Restart Claude Code. It will show up in the skills list and auto-trigger on phra
 
 You can also invoke it directly: `/usage-limit-reducer`.
 
-## Standalone: the token report
+## Standalone scripts
 
-The script is useful on its own, outside the skill:
+### Token report
 
 ```bash
 python3 ~/.claude/skills/usage-limit-reducer/scripts/usage-report.py --days 7
 python3 ~/.claude/skills/usage-limit-reducer/scripts/usage-report.py --days 30 --project myrepo
 python3 ~/.claude/skills/usage-limit-reducer/scripts/usage-report.py --json   # machine-readable
 ```
+
+### Context snapshot (save tokens across sessions)
+
+```bash
+# Save the current session context so the next session starts cheap
+python3 ~/.claude/skills/usage-limit-reducer/scripts/save-context.py
+
+# Custom project directory
+python3 ~/.claude/skills/usage-limit-reducer/scripts/save-context.py --cwd /path/to/project
+
+# Print to stdout instead of writing to disk
+python3 ~/.claude/skills/usage-limit-reducer/scripts/save-context.py --print
+```
+
+Writes `.context/session-summary.json` with the last 20 messages and a ready-to-paste `resume_prompt`. Open a new chat, paste the prompt as your first message, and pick up exactly where you left off without burning tokens re-explaining context.
+
+Add `.context/` to your `.gitignore`, or commit it to share context with teammates.
 
 Example output:
 
@@ -97,6 +114,7 @@ usage-limit-reducer/
 ├── README.md                 # this file (for humans)
 └── scripts/
     ├── usage-report.py       # the local token dashboard
+    ├── save-context.py       # snapshot current session for cheap resumption
     └── test_usage_report.py  # 16 unit + CLI tests
 ```
 

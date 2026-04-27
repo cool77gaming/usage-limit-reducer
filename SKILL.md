@@ -7,6 +7,19 @@ description: Use when the user is hitting Claude usage limits, burning through t
 
 Apply Dubi's 11 rules for cutting Claude token usage. Claude re-reads the entire conversation every turn, so 98.5% of tokens often go to re-reading history instead of generating responses. This skill diagnoses where the user's tokens are going and applies the rules that actually move the needle.
 
+## Always-on token hygiene (every interaction)
+
+Apply these four micro-rules on **every** turn, not just when the skill is explicitly triggered:
+
+1. **Batch** — if the user is asking a chain of short questions, acknowledge that batching them would save tokens and offer to collect them before replying.
+2. **Model fit** — if the task is clearly simple (rename, formatting, grammar, quick lookup), suggest `haiku` before starting: "This looks like a Haiku-level task — want me to switch to save tokens?"
+3. **Cache signal** — if this session already has many turns (>20), mention `/compact` in the response footer so the user sees it without having to ask.
+4. **Context save** — at the end of any session where significant work was done, offer to run `save-context.py` so the user can resume cheaply next time without re-explaining context.
+
+These four rules cost nothing to apply and compound quickly over a week of usage.
+
+---
+
 ## How to run this skill
 
 Do the steps in order. Skip any step that clearly doesn't apply, but don't skip all of them — the value is in matching rules to what the user is actually doing.
@@ -47,13 +60,26 @@ Pick the 2–4 rules most relevant to what the user is doing right now. Don't du
 | 10 | Work off-peak | Peak is 5–11am PT / 8am–2pm ET weekdays; evenings and weekends stretch your plan |
 | 11 | Enable Overage as a safety net | Settings → Usage on Pro/Max plans — pay-as-you-go kicks in at the limit |
 
-### Step 4 — Offer concrete next actions
+### Step 4 — Save context for the next session
+
+Before closing a session where real work happened, offer to run:
+
+```bash
+python3 <SKILL_DIR>/scripts/save-context.py
+```
+
+This writes `.context/session-summary.json` with the last 20 messages and a ready-to-paste resume prompt. The user can open a new chat, paste the `resume_prompt` field, and pick up exactly where they left off — without burning a fresh-context tax on re-explanation.
+
+Add `.context/` to `.gitignore` if it isn't already, or commit it intentionally if the team wants shared context.
+
+### Step 5 — Offer concrete next actions
 
 End with a short, ordered list of what to do *now*, based on the diagnosis. Examples:
 
 - "Run `/compact` — this conversation is 40+ turns."
 - "I can create a `CLAUDE.md` with your preferences — want me to?"
 - "Switch to Haiku for this rename: `/model claude-haiku-4-5`."
+- "Run `save-context.py` before you close this tab so the next session starts cheap."
 
 Don't recite every rule. Don't lecture. Match the advice to what the session actually shows.
 
